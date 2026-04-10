@@ -1,0 +1,200 @@
+openapi: 3.0.3
+info:
+  title: Zappy API
+  description: API for Zappy, the AI-powered automation platform
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+paths:
+  /zaps:
+    get:
+      summary: List all Zaps for the authenticated user
+      tags:
+        - Zaps
+      responses:
+        '200':
+          description: A list of Zaps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Zap'
+    post:
+      summary: Create a new Zap
+      tags:
+        - Zaps
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZapInput'
+      responses:
+        '201':
+          description: Zap created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zap'
+  /zaps/{zapId}:
+    get:
+      summary: Get a Zap by ID
+      tags:
+        - Zaps
+      parameters:
+        - name: zapId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Zap details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zap'
+    put:
+      summary: Update a Zap
+      tags:
+        - Zaps
+      parameters:
+        - name: zapId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZapInput'
+      responses:
+        '200':
+          description: Zap updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zap'
+  /executions:
+    get:
+      summary: List recent executions
+      tags:
+        - Executions
+      responses:
+        '200':
+          description: A list of Execution logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Execution'
+components:
+  schemas:
+    Zap:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        userId:
+          type: string
+        trigger:
+          type: object
+          properties:
+            type:
+              type: string
+            config:
+              type: object
+        actions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              type:
+                type: string
+              config:
+                type: object
+              dependsOn:
+                type: array
+                items:
+                  type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ZapInput:
+      type: object
+      required:
+        - name
+        - trigger
+      properties:
+        name:
+          type: string
+        trigger:
+          type: object
+          properties:
+            type:
+              type: string
+            config:
+              type: object
+        actions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              type:
+                type: string
+              config:
+                type: object
+              dependsOn:
+                type: array
+                items:
+                  type: string
+        isActive:
+          type: boolean
+    Execution:
+      type: object
+      properties:
+        id:
+          type: string
+        zapId:
+          type: string
+        status:
+          type: string
+          enum: [pending, running, completed, failed]
+        triggerData:
+          type: object
+        logs:
+          type: array
+          items:
+            type: object
+            properties:
+              actionId:
+                type: string
+              status:
+                type: string
+                enum: [success, failed]
+              output:
+                type: object
+              error:
+                type: string
+              timestamp:
+                type: string
+                format: date-time
+        createdAt:
+          type: string
+          format: date-time

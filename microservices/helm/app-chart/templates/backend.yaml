@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-backend
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: zappy-backend
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      app: zappy-backend
+  template:
+    metadata:
+      labels:
+        app: zappy-backend
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5000"
+    spec:
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          ports:
+            - containerPort: 5000
+          env:
+            - name: REDIS_HOST
+              value: {{ .Values.backend.env.REDIS_HOST | quote }}
+            - name: DATABASE_URL
+              value: {{ .Values.backend.env.DATABASE_URL | quote }}
+            - name: NODE_ENV
+              value: {{ .Values.backend.env.NODE_ENV | quote }}
+            - name: PORT
+              value: {{ .Values.backend.env.PORT | quote }}
+            - name: CLERK_SECRET_KEY
+              value: {{ .Values.backend.env.CLERK_SECRET_KEY | quote }}
+            - name: GROQ_API_KEY
+              value: {{ .Values.backend.env.GROQ_API_KEY | quote }}
+            - name: ENCRYPTION_KEY
+              value: {{ .Values.backend.env.ENCRYPTION_KEY | quote }}
+            - name: ALLOWED_ORIGINS
+              value: {{ .Values.backend.env.ALLOWED_ORIGINS | quote }}
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: zappy-backend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5000
+  type: {{ .Values.backend.service.type }}

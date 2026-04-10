@@ -1,0 +1,21 @@
+/* Zappy Showcase - Animated Documentation */
+
+/* Base styles are handled by Tailwind and index.css */
+/* This file is intentionally minimal */
+
+#root {
+  width: 100%;
+  margin: 0 auto;
+  text-align: left;
+}
+
+/* Smooth scrolling for anchor links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Selection color */
+::selection {
+  background: hsl(var(--primary) / 0.3);
+  color: hsl(var(--foreground));
+}

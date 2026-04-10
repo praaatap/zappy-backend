@@ -1,0 +1,6 @@
+apiVersion: v2
+name: zappy-microservices
+description: A Helm chart for deploying Zappy microservices on EKS
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

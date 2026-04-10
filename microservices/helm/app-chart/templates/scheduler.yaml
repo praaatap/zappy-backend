@@ -1,0 +1,29 @@
+{{- if .Values.scheduler.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-scheduler
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: zappy-scheduler
+spec:
+  replicas: {{ .Values.scheduler.replicaCount }}
+  selector:
+    matchLabels:
+      app: zappy-scheduler
+  template:
+    metadata:
+      labels:
+        app: zappy-scheduler
+    spec:
+      containers:
+        - name: scheduler
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          env:
+            - name: SERVICE_TYPE
+              value: {{ .Values.scheduler.env.SERVICE_TYPE | quote }}
+            - name: REDIS_HOST
+              value: {{ .Values.backend.env.REDIS_HOST | quote }}
+            - name: DATABASE_URL
+              value: {{ .Values.backend.env.DATABASE_URL | quote }}
+{{- end }}

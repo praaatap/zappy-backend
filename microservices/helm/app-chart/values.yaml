@@ -1,0 +1,68 @@
+# Global settings
+namespace: zappy-app
+
+# Core API (Node.js)
+backend:
+  replicaCount: 2
+  image:
+    repository: zappy-api
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 5000
+  resources:
+    limits: { cpu: 500m, memory: 1Gi }
+    requests: { cpu: 200m, memory: 512Mi }
+  env:
+    REDIS_HOST: redis-service
+    DATABASE_URL: "postgresql://postgres:password@postgres-service:5432/zappy"
+    NODE_ENV: production
+    PORT: "5000"
+    SERVICE_TYPE: "api"
+    # Secrets
+    CLERK_SECRET_KEY: "change_me"
+    GROQ_API_KEY: "change_me"
+    ENCRYPTION_KEY: "change_me_32_chars"
+
+# Zap Workers (Scalable separate pods)
+workers:
+  enabled: true
+  replicaCount: 3
+  resources:
+    limits: { cpu: 1000m, memory: 2Gi }
+    requests: { cpu: 500m, memory: 1Gi }
+  env:
+    SERVICE_TYPE: "worker"
+
+# Scheduler (Single instance)
+scheduler:
+  enabled: true
+  replicaCount: 1
+  env:
+    SERVICE_TYPE: "scheduler"
+
+# Autoscaling (HPA)
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+# Ingress
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: api.zappy.com
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+
+# Redis & Postgres (Internal)
+redis:
+  image: redis:7-alpine
+postgres:
+  image: postgres:15-alpine

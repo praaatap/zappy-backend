@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: zappy-alerts
+  namespace: monitoring
+  labels:
+    release: prometheus-stack
+spec:
+  groups:
+  - name: zappy.rules
+    rules:
+    - alert: HighErrorRate
+      expr: sum(rate(zappy_api_http_requests_total{status=~"5.."}[5m])) / sum(rate(zappy_api_http_requests_total[5m])) > 0.1
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "High error rate on {{ $labels.instance }}"
+        description: "Error rate is above 10% for the last 5 minutes."
+    - alert: ServiceDown
+      expr: up{job="zappy-backend"} == 0
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Zappy Backend Down"
+        description: "The backend service is unreachable."
